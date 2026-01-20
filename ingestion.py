@@ -36,7 +36,7 @@ vectorstore = PineconeVectorStore(
     index_name="langchain-docs-2025", embedding=embeddings
 )
 tavily_extract = TavilyExtract()
-tavily_map = TavilyMap(max_depth=5, max_breadth=20, max_pages=1000)
+tavily_map = TavilyMap(max_depth=5, max_breadth=15, max_pages=1000)
 
 
 def chunk_urls(urls: List[str], chunk_size: int = 20) -> List[List[str]]:
