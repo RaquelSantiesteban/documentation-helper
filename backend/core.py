@@ -45,6 +45,20 @@ def retrieve_context(query: str):
     # Return both serialized content (content) and raw documents (artifact, para el context, no va al llm)
     return serialized, retrieved_docs
 
+#gemini devuelve las cosas diferentes a gpt
+def _extract_text(content) -> str:
+    if isinstance(content, str):
+        return content
+
+    if isinstance(content, list):
+        return "\n".join(
+            block.get("text", "")
+            for block in content
+            if isinstance(block, dict) and block.get("type") == "text"
+        )
+
+    return str(content)
+
 
 def run_llm(query: str) -> Dict[str, Any]:
     """
@@ -63,7 +77,8 @@ def run_llm(query: str) -> Dict[str, Any]:
         "You are a helpful AI assistant that answers questions about LangChain documentation. "
         "You have access to a tool that retrieves relevant documentation. "
         "Use the tool to find relevant information before answering questions. "
-        "Always cite the sources you use in your answers. "
+        "Write the answer without including URLs or 'Source:' lines in the answer text. "
+        "Sources will be shown separately in the UI."
         "If you cannot find the answer in the retrieved documentation, say so."
     )
     
@@ -76,7 +91,8 @@ def run_llm(query: str) -> Dict[str, Any]:
     response = agent.invoke({"messages": messages})
     
     # Extract the answer from the last AI message
-    answer = response["messages"][-1].content #cogemos el last message
+    raw_content = response["messages"][-1].content  #cogemos el last message
+    answer = _extract_text(raw_content)
     
     # Extract context documents from ToolMessage artifacts
     context_docs = []
